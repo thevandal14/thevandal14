@@ -1,0 +1,36 @@
+name: Airstrike contribution map
+
+on:
+  schedule:
+    - cron: '0 0 * * 0' # Minggu 00:00 UTC
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  airstrike:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Generate SVG
+        run: python generate_airstrike.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USER: ${{ github.repository_owner }}
+
+      - name: Siapkan folder publikasi
+        run: mkdir publish && cp -r dist publish/
+
+      - name: Push ke branch output
+        uses: crazy-max/ghaction-github-pages@v5
+        with:
+          target_branch: output
+          build_dir: publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
